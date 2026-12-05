@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
 # check-permissions.sh - Audit agent permissions for security risks.
+#
+# Policy baseline:
+#   - safe work is allowed:   edit: allow, bash: {"*": allow, ...}
+#   - deletion/destructive:   explicit "<pattern>": ask rules
+#   - workspace confinement:  external_directory: {"*": ask}
+#   - intentional locks:      bash: deny / "*": deny (read-only auditors)
+#
 # Usage: ./audit/check-permissions.sh [--agents PATH] [--risk-only]
 set -euo pipefail
 
@@ -26,57 +33,54 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-HIGH_RISK=0
-MEDIUM_RISK=0
-WARNINGS=0
+UNRESTRICTED=0
+UNCONFINED=0
 MISSING_DESC=0
 MISSING_COLOR=0
 
 while IFS= read -r -d '' file; do
-  NAME=$(basename "$file")
+  NAME=${file##*/}
   content=$(<"$file")
 
-  HAS_EDIT=false
-  HAS_BASH=false
-
-  if grep -qi 'edit: allow' <<< "$content"; then
-    HAS_EDIT=true
-    HIGH_RISK=$((HIGH_RISK + 1))
-    echo "  HIGH RISK: $NAME - edit: allow"
+  # Read-only agents (bash deny) are intentionally locked: no prompts, no risk.
+  if [[ $content =~ (^|$'\n')[[:space:]]+bash:[[:space:]]*deny ]] \
+     || [[ $content =~ \"\*\":[[:space:]]*deny ]]; then
+    :
+  else
+    # A broad `allow` with no destructive `ask` rules is the real risk.
+    if [[ $content =~ (^|$'\n')[[:space:]]+bash:[[:space:]]*allow ]] \
+       || [[ $content =~ \"\*\":[[:space:]]*allow ]]; then
+      if [[ ! $content =~ :[[:space:]]*ask ]]; then
+        UNRESTRICTED=$((UNRESTRICTED + 1))
+        echo "  HIGH RISK: $NAME - bash allow with no destructive ask rules"
+      fi
+    fi
+    # Workspace confinement: external access should ask.
+    if [[ $content != *external_directory:* ]]; then
+      UNCONFINED=$((UNCONFINED + 1))
+      $RISK_ONLY || echo "  WARN: $NAME - no external_directory confinement"
+    fi
   fi
 
-  if grep -qi 'bash: allow' <<< "$content"; then
-    HAS_BASH=true
-    MEDIUM_RISK=$((MEDIUM_RISK + 1))
-    $RISK_ONLY || echo "  MEDIUM: $NAME - bash: allow"
-  fi
-
-  if $HAS_EDIT && $HAS_BASH; then
-    WARNINGS=$((WARNINGS + 1))
-    echo "  WARNING: $NAME - both edit AND bash are set to allow"
-  fi
-
-  if ! grep -q '^description:' <<< "$content"; then
+  if [[ ! $content =~ (^|$'\n')description: ]]; then
     MISSING_DESC=$((MISSING_DESC + 1))
     echo "  MISSING: $NAME - no description"
   fi
 
-  if ! grep -q '^color:' <<< "$content"; then
+  if [[ ! $content =~ (^|$'\n')color: ]]; then
     MISSING_COLOR=$((MISSING_COLOR + 1))
-    echo "  NO COLOR: $NAME - no color set"
+    $RISK_ONLY || echo "  NO COLOR: $NAME - no color set"
   fi
 done < <(find "$AGENTS_DIR" -name '*.md' ! -name 'README.md' -print0 2>/dev/null)
 
 echo ""
 echo "==> Audit complete"
-echo "    High risk (edit: allow): $HIGH_RISK"
-echo "    Medium risk (bash: allow): $MEDIUM_RISK"
-echo "    Edit + bash combined: $WARNINGS"
-echo "    Missing description: $MISSING_DESC"
-echo "    No color: $MISSING_COLOR"
+echo "    Unrestricted bash (no ask rules): $UNRESTRICTED"
+echo "    Missing workspace confinement:    $UNCONFINED"
+echo "    Missing description:              $MISSING_DESC"
+echo "    No color:                         $MISSING_COLOR"
 
-if [[ $HIGH_RISK -gt 0 || $MEDIUM_RISK -gt 0 ]]; then
+if [[ $UNRESTRICTED -gt 0 ]]; then
   echo ""
-  echo "Note: Some agents intentionally need elevated permissions (refactor-agent, db-migrator)."
-  echo "Review each flagged agent individually."
+  echo "Note: run ./audit/normalize-permissions.py to add destructive ask rules."
 fi
