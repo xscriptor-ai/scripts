@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Syntax-check shell scripts
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            bash -n "$file" || status=1
+          done < <(find . -name '*.sh' -not -path './.git/*' -print0)
+          exit "$status"
+
+      - name: Checkout agents (validator fixture)
+        uses: actions/checkout@v7
+        with:
+          repository: xscriptor-ai/agents
+          path: _agents
+
+      - name: Run validator against agents
+        run: |
+          bash scripts/validate/validate-agents.sh --agents _agents/agents > /tmp/validate.log
+          cat /tmp/validate.log
+          if grep -q 'temperature outside' /tmp/validate.log; then
+            echo "::error::unexpected temperature warnings (range check regressed)"
+            exit 1
+          fi

@@ -60,7 +60,7 @@ while IFS= read -r -d '' file; do
   # 4. Temperature range
   if grep -q '^temperature:' <<< "$content"; then
     temp_val=$(grep '^temperature:' <<< "$content" | head -1 | sed 's/.*: *//')
-    if ! awk "BEGIN {exit !($temp_val < 0 || $temp_val > 1)}" 2>/dev/null; then
+    if awk "BEGIN {exit !($temp_val < 0 || $temp_val > 1)}" 2>/dev/null; then
       echo "  WARN: $NAME - temperature outside 0.0-1.0 range ($temp_val)"
       WARNINGS=$((WARNINGS + 1))
     fi
