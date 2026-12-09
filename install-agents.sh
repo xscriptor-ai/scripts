@@ -3,7 +3,7 @@
 #
 # Sources (repos xscriptor-ai/agents + xscriptor-ai/skills):
 #   agents repo:  200 specialized agents + 24 consolidated senior agents + 8 commands
-#   skills repo:  4 project skills (xscriptor, devx, samurai, xglassmorphism) + 27 senior skills
+#   skills repo:  4 project skills (xscriptor, devx, samurai, xglassmorphism) + 28 senior skills
 #
 # Source resolution: sibling checkouts of the agents/skills repos, or
 # XSCRIPTOR_AGENTS_DIR / XSCRIPTOR_SKILLS_DIR overrides. If not found, the
@@ -131,7 +131,7 @@ SENIOR_GROUPS=(
 SENIOR_SKILLS=(
   api-design architecture cloud deployment go java-kotlin linux-rust-kernel mobile
   monorepo observability performance python rust rust-async-web rust-cli-tui
-  rust-crypto rust-data rust-embedded rust-observability rust-parallelism
+  rust-crypto rust-data rust-embedded rust-observability rust-parallelism rust-refactoring
   rust-system-info secure-coding security systems testing typescript web
 )
 
