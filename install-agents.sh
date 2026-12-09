@@ -2,8 +2,8 @@
 # Install all Xscriptor AI agents and skills for OpenCode.
 #
 # Sources (repos xscriptor-ai/agents + xscriptor-ai/skills):
-#   agents repo:  181 specialized agents + 24 consolidated senior agents + 8 commands
-#   skills repo:  4 project skills (xscriptor, devx, samurai, xglassmorphism) + 18 senior skills
+#   agents repo:  200 specialized agents + 24 consolidated senior agents + 8 commands
+#   skills repo:  4 project skills (xscriptor, devx, samurai, xglassmorphism) + 27 senior skills
 #
 # Source resolution: sibling checkouts of the agents/skills repos, or
 # XSCRIPTOR_AGENTS_DIR / XSCRIPTOR_SKILLS_DIR overrides. If not found, the
@@ -114,7 +114,7 @@ ensure_sources() {
 
 # --- Group definitions ---
 ALL_GROUPS=(
-  general languages web/security web/architecture web/frontend web/backend
+  general languages rust web/security web/architecture web/frontend web/backend
   mobile data-ml cloud testing graphql embedded game-dev content observability compliance
   security/recon security/web-pentest security/mobile-pentest security/desktop security/red-team
   security/blue-team security/ai-ml-security security/purple-team
@@ -129,9 +129,10 @@ SENIOR_GROUPS=(
 )
 
 SENIOR_SKILLS=(
-  api-design architecture cloud deployment go java-kotlin mobile
-  monorepo observability performance python rust secure-coding security
-  systems testing typescript web
+  api-design architecture cloud deployment go java-kotlin linux-rust-kernel mobile
+  monorepo observability performance python rust rust-async-web rust-cli-tui
+  rust-crypto rust-data rust-embedded rust-observability rust-parallelism
+  rust-system-info secure-coding security systems testing typescript web
 )
 
 # --- Helpers ---
