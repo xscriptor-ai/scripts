@@ -2,8 +2,8 @@
 # Install all Xscriptor AI agents and skills for OpenCode.
 #
 # Sources (repos xscriptor-ai/agents + xscriptor-ai/skills):
-#   agents repo:  200 specialized agents + 24 consolidated senior agents + 8 commands
-#   skills repo:  4 project skills (xscriptor, devx, samurai, xglassmorphism) + 28 senior skills
+#   agents repo:  212 specialized agents + 24 consolidated senior agents + 8 commands
+#   skills repo:  4 project skills (xscriptor, devx, samurai, xglassmorphism) + 4 content skills + 28 senior skills
 #
 # Source resolution: sibling checkouts of the agents/skills repos, or
 # XSCRIPTOR_AGENTS_DIR / XSCRIPTOR_SKILLS_DIR overrides. If not found, the
@@ -135,6 +135,10 @@ SENIOR_SKILLS=(
   rust-system-info secure-coding security systems testing typescript web
 )
 
+CONTENT_SKILLS=(
+  writing-craft scientific-writing technical-writing literary-writing
+)
+
 # --- Helpers ---
 usage() {
   echo "Usage: $0 [OPTIONS]"
@@ -144,7 +148,7 @@ usage() {
   echo "  --all              Everything: agents + senior + skills + commands"
   echo "  --agents           Specialized agents only"
   echo "  --senior           Senior agents only"
-  echo "  --skills           Skills only (project + senior)"
+  echo "  --skills           Skills only (project + content + senior)"
   echo "  --commands         Commands only"
   echo "  --groups LIST      Comma-separated groups (e.g. general,web/frontend)"
   echo "  --interactive      Select groups interactively"
@@ -223,6 +227,7 @@ while [[ $# -gt 0 ]]; do
         echo "  $g ($c agents)"
       done
       echo ""
+      echo "Content skills: ${#CONTENT_SKILLS[@]}"
       echo "Senior skills: ${#SENIOR_SKILLS[@]}"
       exit 0
       ;;
@@ -331,6 +336,9 @@ install_all_skills() {
   install_skill "devx" "$SKILLS_SRC/web-fullstack/devtools/devx" "$SKILLS_DST"
   install_skill "samurai" "$SKILLS_SRC/web-fullstack/platform/samurai" "$SKILLS_DST"
   install_skill "xglassmorphism" "$SKILLS_SRC/web-fullstack/design/xglassmorphism" "$SKILLS_DST"
+  for sk in "${CONTENT_SKILLS[@]}"; do
+    install_skill "$sk" "$SKILLS_SRC/content/$sk" "$SKILLS_DST"
+  done
   for sk in "${SENIOR_SKILLS[@]}"; do
     install_skill "$sk" "$SENIOR_SKILLS_SRC/$sk" "$SKILLS_DST"
   done
