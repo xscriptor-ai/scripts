@@ -3,7 +3,7 @@
 #
 # Sources (repos xscriptor-ai/agents + xscriptor-ai/skills):
 #   agents repo:  212 specialized agents + 24 consolidated senior agents + 8 commands
-#   skills repo:  4 project skills (xscriptor, devx, samurai, xglassmorphism) + 4 content skills + 28 senior skills
+#   skills repo:  4 project skills (xscriptor, devx, samurai, xglassmorphism) + 7 content skills + 28 senior skills
 #
 # Source resolution: sibling checkouts of the agents/skills repos, or
 # XSCRIPTOR_AGENTS_DIR / XSCRIPTOR_SKILLS_DIR overrides. If not found, the
@@ -137,6 +137,7 @@ SENIOR_SKILLS=(
 
 CONTENT_SKILLS=(
   writing-craft scientific-writing technical-writing literary-writing
+  documentation-levels code-to-docs plain-prose
 )
 
 # --- Helpers ---
